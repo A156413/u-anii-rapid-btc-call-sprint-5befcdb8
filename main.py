@@ -51,11 +51,28 @@ def save_entry(line: str, path: str = "/output/entry.txt") -> None:
     os.chmod(path, 0o644)
 
 
+def verify_output(line: str, path: str = "/output/entry.txt") -> None:
+    """Re-read the written file and assert it is byte-exact.
+
+    Guards against silent truncation or encoding drift: the file must
+    hold exactly the line plus one trailing newline, nothing else.
+    """
+    with open(path, "rb") as f:
+        data = f.read()
+    expected = (line + "\n").encode("utf-8")
+    if data != expected:
+        raise ValueError(
+            f"output mismatch: wrote {len(data)} bytes, "
+            f"expected {len(expected)} bytes for a {len(line)}-char line"
+        )
+
+
 def main() -> None:
     """Validate the entry line, print it, and save it to /output/entry.txt."""
     validate_line(LINE)
     print(LINE)
     save_entry(LINE)
+    verify_output(LINE)
 
 
 if __name__ == "__main__":
